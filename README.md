@@ -1,210 +1,235 @@
-# Expense Tracker — Backend API
+# Expense Tracker - Backend
 
-A production-ready RESTful API for a full-stack Expense Tracker application, built with **Spring Boot 3**, **Spring Security**, **JWT Authentication**, and **PostgreSQL**. Designed as a portfolio project demonstrating enterprise-level Java backend development.
+This is the backend for my Expense Tracker application. It is built using Spring Boot and provides REST APIs for user authentication, category management, transaction management, and user profile operations.
 
----
-
-## 🚀 Tech Stack
-
-| Technology | Version | Purpose |
-|---|---|---|
-| Java | 17 | Core language |
-| Spring Boot | 3.2.4 | Application framework |
-| Spring Security | 6.x | Authentication & authorization |
-| Spring Data JPA | 3.x | Database ORM |
-| JWT (JJWT) | 0.11.5 | Stateless authentication tokens |
-| PostgreSQL | 15+ | Primary database |
-| Lombok | Latest | Boilerplate reduction |
-| Maven | 3.9+ | Build & dependency management |
+The backend uses JWT authentication to secure protected endpoints and PostgreSQL to store application data.
 
 ---
 
-## 📁 Project Structure
+## Technologies Used
+
+- Java 17
+- Spring Boot 3.2.4
+- Spring Security
+- Spring Data JPA (Hibernate)
+- PostgreSQL
+- JWT (JJWT)
+- Maven
+- Lombok
+
+---
+
+## Project Structure
 
 ```
-src/
-└── main/
-    ├── java/com/portfolio/expensetracker/
-    │   ├── ExpenseTrackerApplication.java   # Entry point
-    │   ├── config/
-    │   │   └── SecurityConfig.java          # Spring Security & CORS config
-    │   ├── controller/
-    │   │   ├── AuthController.java          # Register & login endpoints
-    │   │   ├── CategoryController.java      # Category CRUD
-    │   │   ├── TransactionController.java   # Transaction CRUD
-    │   │   └── UserController.java          # User profile management
-    │   ├── dto/                             # Data Transfer Objects
-    │   │   ├── AuthRequest.java
-    │   │   ├── AuthResponse.java
-    │   │   ├── RegisterRequest.java
-    │   │   ├── TransactionDto.java
-    │   │   └── UserDto.java
-    │   ├── exception/
-    │   │   ├── BadRequestException.java
-    │   │   └── GlobalExceptionHandler.java  # Centralized error handling
-    │   ├── model/
-    │   │   ├── Category.java
-    │   │   ├── Transaction.java
-    │   │   └── User.java
-    │   ├── repository/
-    │   │   ├── CategoryRepository.java
-    │   │   ├── TransactionRepository.java
-    │   │   └── UserRepository.java
-    │   ├── security/
-    │   │   ├── JwtAuthFilter.java           # JWT request filter
-    │   │   └── JwtUtil.java                 # Token generation & validation
-    │   └── service/
-    │       ├── AuthService.java
-    │       ├── CategoryService.java
-    │       ├── TransactionService.java
-    │       └── UserService.java
-    └── resources/
-        └── application.properties           # App configuration
+src/main/java/com/portfolio/expensetracker
+
+├── config
+│   └── SecurityConfig.java
+│
+├── controller
+│   ├── AuthController.java
+│   ├── UserController.java
+│   ├── TransactionController.java
+│   └── CategoryController.java
+│
+├── dto
+│
+├── exception
+│
+├── model
+│
+├── repository
+│
+├── security
+│
+├── service
+│
+└── ExpenseTrackerApplication.java
 ```
 
+### Folder Overview
+
+| Folder | Purpose |
+|----------|----------|
+| controller | Handles incoming HTTP requests |
+| service | Contains business logic |
+| repository | Communicates with the database |
+| model | JPA entity classes mapped to database tables |
+| dto | Objects used to transfer data between frontend and backend |
+| security | JWT authentication and Spring Security configuration |
+| exception | Global exception handling |
+
 ---
 
-## ⚙️ Prerequisites
+## Running the Project
 
-Make sure you have the following installed:
+### Requirements
 
-- [JDK 17+](https://adoptium.net/)
-- [Apache Maven 3.9+](https://maven.apache.org/)
-- [PostgreSQL 15+](https://www.postgresql.org/) (or a hosted instance like [Neon](https://neon.tech))
+- Java 17
+- Maven
+- PostgreSQL
 
----
-
-## 🛠️ Setup & Installation
-
-### 1. Clone the Repository
+Clone the repository.
 
 ```bash
-git clone https://github.com/your-username/expense-tracker.git
+git clone https://github.com/yourusername/expense-tracker.git
+```
+
+Navigate to the backend folder.
+
+```bash
 cd expense-tracker/backend
 ```
 
-### 2. Configure Environment
+Update your database information inside:
 
-Open `src/main/resources/application.properties` and update the database credentials:
-
-```properties
-spring.datasource.url=jdbc:postgresql://<HOST>/<DATABASE>?sslmode=require
-spring.datasource.username=<YOUR_DB_USERNAME>
-spring.datasource.password=<YOUR_DB_PASSWORD>
+```
+src/main/resources/application.properties
 ```
 
-> **Security Note:** For production, use environment variables or a secrets manager instead of hardcoding credentials.
+Example:
 
-### 3. Run the Application
+```properties
+spring.datasource.url=jdbc:postgresql://localhost:5432/expense_tracker
+spring.datasource.username=postgres
+spring.datasource.password=your_password
+```
+
+Run the application.
 
 ```bash
 mvn spring-boot:run
 ```
 
-The API server will start on **http://localhost:8080**.
+The server starts on
 
----
-
-## 📡 API Endpoints
-
-### Authentication
-
-| Method | Endpoint | Description | Auth Required |
-|---|---|---|---|
-| `POST` | `/api/auth/register` | Register a new user | ❌ |
-| `POST` | `/api/auth/login` | Login and receive a JWT token | ❌ |
-
-### Users
-
-| Method | Endpoint | Description | Auth Required |
-|---|---|---|---|
-| `GET` | `/api/users/me` | Get current user profile | ✅ |
-| `PUT` | `/api/users/me` | Update name | ✅ |
-| `PUT` | `/api/users/me/password` | Change password | ✅ |
-
-### Categories
-
-| Method | Endpoint | Description | Auth Required |
-|---|---|---|---|
-| `GET` | `/api/categories` | List all categories for the user | ✅ |
-| `POST` | `/api/categories` | Create a category | ✅ |
-| `PUT` | `/api/categories/{id}` | Update a category | ✅ |
-| `DELETE` | `/api/categories/{id}` | Delete a category | ✅ |
-
-### Transactions
-
-| Method | Endpoint | Description | Auth Required |
-|---|---|---|---|
-| `GET` | `/api/transactions` | List all transactions for the user | ✅ |
-| `POST` | `/api/transactions` | Create a transaction | ✅ |
-| `PUT` | `/api/transactions/{id}` | Update a transaction | ✅ |
-| `DELETE` | `/api/transactions/{id}` | Delete a transaction | ✅ |
-| `GET` | `/api/transactions/summary` | Get income/expense summary | ✅ |
-
----
-
-## 🔐 Authentication Flow
-
-This API uses **stateless JWT authentication**:
-
-1. User registers or logs in via `/api/auth/register` or `/api/auth/login`.
-2. On success, the server returns a **JWT token**.
-3. The client includes the token in all subsequent requests using the `Authorization` header:
-   ```
-   Authorization: Bearer <your-jwt-token>
-   ```
-4. The `JwtAuthFilter` intercepts requests and validates the token before allowing access.
-
----
-
-## 🗄️ Database Schema
-
-Tables are automatically created by Hibernate (`spring.jpa.hibernate.ddl-auto=update`).
-
-| Table | Description |
-|---|---|
-| `users` | Stores user accounts with hashed passwords |
-| `categories` | Income/expense categories scoped per user |
-| `transactions` | Individual financial transactions linked to a user and category |
-
----
-
-## 🌐 CORS Configuration
-
-By default, CORS is configured to allow requests from `http://localhost:5173` (the Vite frontend dev server). Update `app.cors.allowed-origins` in `application.properties` to change this.
-
----
-
-## 📦 Build for Production
-
-To build a runnable JAR:
-
-```bash
-mvn clean package -DskipTests
-java -jar target/expensetracker-0.0.1-SNAPSHOT.jar
+```
+http://localhost:8080
 ```
 
 ---
 
-## 📝 Environment Variables Reference
+## Authentication
 
-| Property | Description | Default |
-|---|---|---|
-| `spring.datasource.url` | JDBC connection URL | H2 in-memory |
-| `spring.datasource.username` | Database username | `sa` |
-| `spring.datasource.password` | Database password | `password` |
-| `jwt.secret` | Secret key for signing JWT tokens | (see properties) |
-| `jwt.expiration` | JWT expiry in milliseconds | `86400000` (24h) |
-| `app.cors.allowed-origins` | Frontend URL for CORS | `http://localhost:5173` |
+The application uses JWT authentication.
+
+After a successful login or registration, the backend returns a JWT token.
+
+Example:
+
+```
+Authorization: Bearer <JWT_TOKEN>
+```
+
+The frontend stores this token and sends it with every protected request.
+
+Spring Security validates the token before allowing access to secured endpoints.
 
 ---
 
-## 🤝 Contributing
+## API Endpoints
 
-This is a portfolio project. Feel free to fork and use it as a starting point for your own projects!
+### Authentication
+
+| Method | Endpoint |
+|---------|----------|
+| POST | /api/auth/register |
+| POST | /api/auth/login |
+
+### User
+
+| Method | Endpoint |
+|---------|----------|
+| GET | /api/users/me |
+| PUT | /api/users/me |
+| PUT | /api/users/me/password |
+
+### Categories
+
+| Method | Endpoint |
+|---------|----------|
+| GET | /api/categories |
+| POST | /api/categories |
+| PUT | /api/categories/{id} |
+| DELETE | /api/categories/{id} |
+
+### Transactions
+
+| Method | Endpoint |
+|---------|----------|
+| GET | /api/transactions |
+| POST | /api/transactions |
+| PUT | /api/transactions/{id} |
+| DELETE | /api/transactions/{id} |
+| GET | /api/transactions/summary |
 
 ---
 
-## 📄 License
+## Database
 
-This project is open-source and available under the [MIT License](LICENSE).
+The application contains three main tables.
+
+### users
+
+Stores user information.
+
+- id
+- name
+- email
+- password
+- role
+
+### categories
+
+Stores income and expense categories.
+
+- id
+- name
+- type
+- created_at
+
+### transactions
+
+Stores every transaction created by a user.
+
+- id
+- user_id
+- category_id
+- amount
+- description
+- date
+- type
+
+Hibernate automatically creates and updates the database schema using:
+
+```properties
+spring.jpa.hibernate.ddl-auto=update
+```
+
+---
+
+## Security
+
+Spring Security is used to secure the API.
+
+Protected endpoints require a valid JWT token.
+
+The request passes through `JwtAuthFilter`, where the token is validated before the request reaches the controller.
+
+Passwords are stored as encrypted hashes using BCrypt.
+
+
+---
+
+## Future Improvements
+
+Some features that can be added later include:
+
+- Pagination for transactions
+- Export reports to PDF or CSV
+- Monthly budget tracking
+- Email verification
+- Password reset
+- Docker deployment
+- Unit and integration tests
