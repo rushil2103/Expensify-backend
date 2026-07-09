@@ -231,5 +231,46 @@ Some features that can be added later include:
 - Monthly budget tracking
 - Email verification
 - Password reset
-- Docker deployment
 - Unit and integration tests
+
+---
+
+## 🐳 Docker & Render Deployment
+
+### Local Development
+
+Since `.env` is gitignored, load it manually before running:
+
+```bash
+# On Mac/Linux
+bash run-local.sh
+
+# On Windows (PowerShell) — load vars manually then run
+Get-Content .env | ForEach-Object {
+  if ($_ -match '^\s*([^#][^=]+)=(.*)$') {
+    [System.Environment]::SetEnvironmentVariable($matches[1].Trim(), $matches[2].Trim(), 'Process')
+  }
+}
+mvn spring-boot:run
+```
+
+### Deploy to Render
+
+1. Push the backend to GitHub (`.env` is gitignored — never committed)
+2. Go to [render.com](https://render.com) → **New** → **Web Service**
+3. Connect your repo and set **Root Directory** to `backend`
+4. Select **Docker** as the environment (Render auto-detects the `Dockerfile`)
+5. Add the following **Environment Variables** in the Render dashboard:
+
+| Key | Value |
+|---|---|
+| `DB_URL` | `jdbc:postgresql://<host>/<db>?sslmode=require&channel_binding=require` |
+| `DB_USERNAME` | your Neon username |
+| `DB_PASSWORD` | your Neon password |
+| `JWT_SECRET` | your 256-bit hex secret |
+| `JWT_EXPIRATION` | `86400000` |
+| `CORS_ALLOWED_ORIGINS` | your frontend URL (e.g. `https://your-app.vercel.app`) |
+
+> **Important:** Do NOT use a `.env` file on Render. Set variables directly in the dashboard. Spring Boot reads them natively as OS environment variables.
+
+6. Click **Deploy** ✅
